@@ -1,5 +1,5 @@
 {
-  "readAt": "2026-08-15T19:29:47Z",
+  "readAt": "2026-12-24T11:33:31Z",
   "city": "Leverkusen",
   "postcodes": [
     "51371",
@@ -50,8 +50,8 @@
   "placesApiDiscovery": false,
   "placesApiPageLimit": 1,
   "discoveryOnly": false,
-  "scrapeOnly": false,
-  "rescrapeAll": false,
+  "scrapeOnly": true,
+  "rescrapeAll": true,
   "bannerAuditOnly": false,
   "allowBannerClears": false,
   "noticeAttempts": 2,
