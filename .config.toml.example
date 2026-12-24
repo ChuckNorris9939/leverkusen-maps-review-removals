@@ -24,9 +24,25 @@ note = "Angaben gemäß § 5 TMG"
 post_handler = "Dein Name"
 
 [analytics]
-# Optional Plausible Analytics settings. Remove this section to disable analytics.
-# src = "https://plausible.io/js/script.js"
-# domain = "leverkusen-maps-review-removals.de"
+# Disabled by default, including legacy configurations containing only src/domain.
+# Enable only after verifying hosting, recipients, retention and transfer safeguards.
+# Visitors must additionally opt in before the script is loaded.
+enabled = false
+privacy_text = ""
+src = "https://umami.example.com/script.js"
+# Umami: Website-ID setzen. Plausible: website_id leer lassen und domain setzen.
+website_id = ""
+domain = ""
+
+# Required for dashboard/site builds. This publishable key is embedded in HTML.
+# Get one at https://carto.com/basemaps/apikey and restrict it to your site domain.
+# Store the full config as the GitHub Actions secret DASHBOARD_CONFIG_TOML.
+[carto]
+# External tiles are disabled by default. The local map still works.
+# Enabling requires legal pages and verified provider/transfer information.
+enabled = false
+privacy_text = ""
+api_key = ""
 
 [places_api]
 # Optional. Required only for `make scrape ARGS="--places-api-discovery ..."`.

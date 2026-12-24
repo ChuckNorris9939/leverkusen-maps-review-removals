@@ -11,7 +11,7 @@ Reproduzierbarer lokaler Go-Workflow, um öffentlich sichtbare Google-Maps-Ortsd
 - Nur für private Recherche / Journalismus gedacht. Google-Maps-Bedingungen und geltendes Recht beachten.
 - Der Scraper speichert nur, was zum Scrape-Zeitpunkt öffentlich sichtbar ist. Manuell geprüfte Abweichungen können als Overrides in `internal/mapsreview/data/place_overrides.json` gepflegt werden.
 - Kein Banner ≠ definitiv keine entfernten Bewertungen. Es bedeutet nur: Beim Scrape wurde kein passender sichtbarer Hinweis erkannt.
-- Das angepasste Rating nimmt an, dass alle entfernten Bewertungen 1-Stern-Bewertungen waren. Das ist ein Worst-Case-Modell, keine Tatsache.
+- Das Dashboard zeigt ein ausdrücklich als Modell gekennzeichnetes **1-Stern-Szenario**, kein tatsächliches oder „wahres“ Rating und keine gesicherte Untergrenze. Sterne und genaue Anzahl entfernter Rezensionen sind unbekannt. Separate Diagramme und Exporte bleiben ohne synthetische Sterne-Ratings. Ältere Quelldaten können das frühere Modellfeld noch enthalten; sie werden nicht nachträglich verändert.
 - Langsame Delays verwenden. Wenn Google ein CAPTCHA zeigt: stoppen oder im sichtbaren Browser manuell lösen.
 
 ## Einrichtung
@@ -19,6 +19,7 @@ Reproduzierbarer lokaler Go-Workflow, um öffentlich sichtbare Google-Maps-Ortsd
 Voraussetzungen:
 
 - Go 1.25+
+- Node.js 22+ für die browserfreien Dashboard-Regressionstests
 - Chrome oder Chromium im `PATH` oder an einem Standard-Installationsort
 - Optional als experimentelles CDP-Backend: Lightpanda
 - Optional für Places-API-Discovery: Google Places API (New)-API-Key in `config.toml`
@@ -169,6 +170,25 @@ Ausgaben:
 - `output/charts/leverkusen_most_removed.md`
 - `output/charts/leverkusen_most_removed.html`
 
+### Reichweitenanalyse (Umami) und Kartenkacheln
+
+Beides ist standardmäßig aus und braucht aktivierte Legal-Seiten sowie einen eigenen `privacy_text`. Besucher müssen zusätzlich zustimmen. Host und Website-ID stehen im veröffentlichten HTML; das Secret hält sie nur aus dem Quellcode heraus.
+
+```toml
+[analytics]
+enabled = true
+src = "https://umami.example.com/script.js"
+website_id = "00000000-0000-0000-0000-000000000000"
+privacy_text = "Umami wird selbst gehostet ..."
+
+[carto]
+enabled = true
+privacy_text = "Anbieter der Kartenkacheln ist CARTO ..."
+api_key = "" # optional, https://carto.com/basemaps/apikey
+```
+
+`make site` veröffentlicht nur Dashboard, Informationsseiten, CNAME, robots.txt und Sitemap, keine Diagramme oder CSV-Dateien mehr.
+
 ## Veröffentlichung mit GitHub Pages
 
 GitHub Pages ist auf den Branch `gh-pages` konfiguriert. Der Branch enthält nur das generierte `public/`-Artefakt; die Quell- und Snapshot-Dateien bleiben auf `main`.
@@ -177,7 +197,7 @@ Lokale Vorschau des Veröffentlichungs-Artefakts:
 
 ```bash
 make site
-python3 -m http.server --directory public 8080
+python3 -m http.server --bind 127.0.0.1 --directory public 8080
 ```
 
 Für GitHub Actions muss der Inhalt der lokalen `config.toml` als Repository-Secret `DASHBOARD_CONFIG_TOML` hinterlegt werden. Der Workflow baut bei jedem Push auf `main` automatisch das Dashboard und aktualisiert `gh-pages`.
