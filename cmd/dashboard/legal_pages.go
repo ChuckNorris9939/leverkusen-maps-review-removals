@@ -71,7 +71,7 @@ func footerLegalLinksHTML(a args) string {
 }
 
 func cartoTilesEnabled(a args) bool {
-	return a.CartoEnabled && a.CartoPrivacyText != "" && legalPagesEnabled(a)
+	return a.CartoEnabled && a.CartoPrivacyText != ""
 }
 
 func mapConsentHTML(a args) string {
@@ -193,6 +193,9 @@ func datenschutzPage(a args) string {
 	analytics := "<p>In dieser Ausgabe ist keine Reichweitenanalyse aktiviert. Es wird kein Analyse-Skript geladen.</p>"
 	if plausibleAnalyticsSrc(a) != "" {
 		analytics = "<p>Nach Einwilligung kann " + analyticsName(a) + " geladen werden. Dabei werden zunächst einzelne Nutzungsereignisse übertragen; aggregierte Berichte bedeuten nicht, dass nur aggregierte Daten verarbeitet werden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO. Die Einwilligung wird unter dashboardAnalyticsConsent im Sitzungsspeicher dieses Tabs festgehalten; Grundlage für diese gewünschte Einstellung ist § 25 Abs. 2 Nr. 2 TDDDG. Sie kann über die Analytics-Einstellung im Footer widerrufen werden.</p><p>" + esc(a.AnalyticsPrivacyText) + "</p>"
+	}
+	if plausibleAnalyticsSrc(a) != "" && a.AnalyticsWebsiteID != "" {
+		analytics = "<p>Zur anonymen Besucherstatistik wird beim Seitenaufruf ein selbst gehostetes Umami-Skript geladen. Es setzt keine Cookies. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; berechtigtes Interesse ist die Messung der Reichweite.</p><p>" + esc(a.AnalyticsPrivacyText) + "</p>"
 	}
 	maps := "<p>Leaflet wird zusammen mit dieser Website ausgeliefert. Die Karte verwendet eingebettete Orts- und Bezirksdaten. Externe Kartenkacheln sind in dieser Ausgabe deaktiviert. Beim Aktivieren der Karte werden keine externen Kartenanbieter kontaktiert.</p>"
 	if cartoTilesEnabled(a) {

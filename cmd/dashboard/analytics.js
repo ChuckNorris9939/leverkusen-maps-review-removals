@@ -1,13 +1,21 @@
 (() => {
   const config = JSON.parse(document.getElementById('analyticsConfig').textContent);
+  // Umami is cookieless and loads on every visit; Plausible stays opt-in.
+  if (config.websiteId) {
+    const script = document.createElement('script');
+    script.src = config.src;
+    script.defer = true;
+    script.dataset.websiteId = config.websiteId;
+    document.head.appendChild(script);
+    return;
+  }
   const key = 'dashboardAnalyticsConsent';
   const consent = () => { try { return sessionStorage.getItem(key) === 'yes'; } catch (_) { return false; } };
   if (consent()) {
     const script = document.createElement('script');
     script.src = config.src;
     script.defer = true;
-    if (config.websiteId) script.dataset.websiteId = config.websiteId;
-    else if (config.domain) script.dataset.domain = config.domain;
+    if (config.domain) script.dataset.domain = config.domain;
     else {
       window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments); };
       window.plausible.init = window.plausible.init || function(options) { window.plausible.o = options || {}; };

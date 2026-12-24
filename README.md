@@ -172,7 +172,7 @@ Ausgaben:
 
 ### Reichweitenanalyse (Umami) und Kartenkacheln
 
-Beides ist standardmäßig aus und braucht aktivierte Legal-Seiten sowie einen eigenen `privacy_text`. Besucher müssen zusätzlich zustimmen. Host und Website-ID stehen im veröffentlichten HTML; das Secret hält sie nur aus dem Quellcode heraus.
+Beides ist standardmäßig aus. Umami (`website_id` gesetzt) lädt ohne Zustimmung und braucht keine Legal-Seiten; Kacheln brauchen nur `privacy_text` und laden nach Klick. Host, Website-ID und Key stehen im veröffentlichten HTML; das Secret hält sie nur aus dem Quellcode heraus.
 
 ```toml
 [analytics]

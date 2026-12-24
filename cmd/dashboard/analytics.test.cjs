@@ -69,3 +69,16 @@ test('domainless Plausible API is only initialized after consent', () => {
   assert.equal(typeof page.context.window.plausible, 'function');
   assert.equal(page.requests.length, 1);
 });
+
+test('Umami loads on every visit without consent', () => {
+  const requests = [];
+  runInNewContext(source, {
+    document: {
+      getElementById: () => ({ textContent: JSON.stringify({ src: 'https://umami.example.test/script.js', websiteId: 'test-id' }) }),
+      createElement: () => ({ dataset: {} }),
+      head: { appendChild: script => requests.push(script) },
+    },
+  });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].dataset.websiteId, 'test-id');
+});

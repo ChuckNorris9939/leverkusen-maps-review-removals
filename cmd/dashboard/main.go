@@ -267,10 +267,14 @@ Options:
 	if out.City == "" {
 		return out, fmt.Errorf("--city must not be empty")
 	}
-	if out.CartoEnabled && (out.CartoPrivacyText == "" || !legalPagesEnabled(out)) {
-		return out, fmt.Errorf("enabled CARTO tiles require legal pages and verified carto.privacy_text")
+	if out.CartoEnabled && out.CartoPrivacyText == "" {
+		return out, fmt.Errorf("enabled CARTO tiles require carto.privacy_text")
 	}
-	if out.AnalyticsEnabled && (out.AnalyticsPrivacyText == "" || out.AnalyticsSrc == "" || !legalPagesEnabled(out)) {
+	if out.AnalyticsEnabled && out.AnalyticsWebsiteID != "" && out.AnalyticsSrc == "" {
+		return out, fmt.Errorf("Umami analytics require analytics.src")
+	}
+	// Cookieless Umami needs neither consent nor legal pages; Plausible keeps the upstream rules.
+	if out.AnalyticsEnabled && out.AnalyticsWebsiteID == "" && (out.AnalyticsPrivacyText == "" || out.AnalyticsSrc == "" || !legalPagesEnabled(out)) {
 		return out, fmt.Errorf("enabled analytics require legal pages, analytics.src and verified analytics.privacy_text")
 	}
 	if err := validateLegalArgs(out); err != nil {
@@ -1673,11 +1677,18 @@ func plausiblePrivacyNotice(a args) string {
 	if plausibleAnalyticsSrc(a) == "" {
 		return ""
 	}
+	if a.AnalyticsWebsiteID != "" {
+		link := ""
+		if legalPagesEnabled(a) {
+			link = ` <a href="datenschutz.html">Datenschutzdetails</a>.`
+		}
+		return `<div class="footer-privacy">Nur anonyme Besucherstatistik mit selbst gehostetem Umami: keine Cookies, keine Werbung, keine Wiedererkennung auf anderen Websites.` + link + `</div>`
+	}
 	return fmt.Sprintf(`<div class="footer-privacy">Optionale Reichweitenanalyse mit %s. Erst nach Einwilligung werden Nutzungsereignisse an <code>%s</code> übertragen. %s <a href="datenschutz.html">Datenschutzdetails</a>. Die Auswahl gilt für diesen Tab; Widerruf beendet weitere Erfassung, nicht bereits erfolgte Übermittlungen. <button id="analyticsConsent" type="button">Analytics erlauben</button><span id="analyticsConsentStatus" role="status"></span></div>`, analyticsName(a), esc(analyticsHost(a.AnalyticsSrc)), esc(a.AnalyticsPrivacyText))
 }
 
 func plausibleAnalyticsSrc(args args) string {
-	if !args.AnalyticsEnabled || args.AnalyticsPrivacyText == "" || !legalPagesEnabled(args) {
+	if !args.AnalyticsEnabled || (args.AnalyticsWebsiteID == "" && (args.AnalyticsPrivacyText == "" || !legalPagesEnabled(args))) {
 		return ""
 	}
 	return strings.TrimSpace(args.AnalyticsSrc)
